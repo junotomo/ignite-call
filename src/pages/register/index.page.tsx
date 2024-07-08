@@ -1,0 +1,111 @@
+import { Button, Heading, MultiStep, Text, TextInput } from "@ignite-ui/react";
+import { Header, Container, Form, FormError } from "./styles";
+import { ArrowRight } from "phosphor-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/router";
+import { useEffect } from "react";
+import { api } from "@/lib/axios";
+import { AxiosError } from "axios";
+import { NextSeo } from "next-seo";
+
+const registerFormSchema = z.object({
+    username: z.string()
+    .min(3, {message: 'O usuário precisa ter pelo menos 3 letras.'})
+    .regex(/^([a-z\\-]+)$/i, {message: 'O usuário pode ter apenas letras e hifens.'})
+    .transform(username => username.toLocaleLowerCase()),
+    name: z
+        .string()
+        .min(3,  {message: 'O usuário precisa ter pelo menos 3 letras.'}),
+})
+
+
+type RegisterFormData = z.infer<typeof registerFormSchema>
+
+export default function Resgiter(){
+
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        formState: {errors, isSubmitting}
+    } = useForm<RegisterFormData>({
+        resolver: zodResolver(registerFormSchema),
+        defaultValues: {
+            username: 'username'
+        }
+    })
+
+    const router = useRouter()
+
+    useEffect(() =>{
+        if(router.query.username) {
+            setValue('username', String(router.query.username))
+        }
+    },[router.query?.username])
+
+    async function handleRegister(data: RegisterFormData) {
+        try{
+            await api.post('/users', {
+                name: data.name,
+                username: data.username,
+            })
+            await router.push('/register/connect-calendar')
+       } catch(err) {
+            if (err instanceof AxiosError && err?.response?.data?.message) {
+                alert(err.response.data.message)
+                return
+            }
+            console.log(err)
+       }
+    }
+    return (
+        <>
+            <NextSeo title="Crie uma conta | Ignite Call" />
+            <Container>
+                <Header>
+                    <Heading as="strong">Bem-vindo ao Ignite Call</Heading>
+                    <Text>
+                        Precisamos de algumas informações para criar o seu perfil!"
+                    </Text>
+                    <MultiStep size={4} currentStep={1}>
+
+                    </MultiStep>
+                </Header>
+
+                <Form as="form" onSubmit={handleSubmit(handleRegister)}>
+                    <label>
+                        <Text size="sm">Nome do seu usuário</Text>
+                        <TextInput 
+                            crossOrigin={undefined} onPointerEnterCapture={undefined} onPointerLeaveCapture={undefined} prefix="iginite.com/"
+                            placeholder="seu-usuario"
+                            {...register('username')}                        />
+                        {errors.username && (
+                            <FormError size="sm">
+                                {errors.username.message}
+                            </FormError>
+                        )}
+                    </label>
+
+                    <label>
+                        <Text size="sm">Nome completo</Text>
+                        <TextInput
+                            crossOrigin={undefined} onPointerEnterCapture={undefined} onPointerLeaveCapture={undefined} placeholder="seu nome"
+                            {...register('name')}                        />
+                        {errors.username && (
+                            <FormError size="sm">
+                                {errors.username.message}
+                            </FormError>
+                        )}
+                    </label>
+
+                    <Button type="submit">
+                        Próximo passo
+                        <ArrowRight/>
+                    </Button>
+                </Form>
+            </Container>
+        </>
+    )
+}
