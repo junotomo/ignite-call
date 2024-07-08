@@ -33,23 +33,22 @@ export function ConfirmStep({
     resolver: zodResolver(confirmFormSchema),
   })
 
-  function handleConfirmScheduling(data: ConfirmFormData) {
-    const router = useRouter()
-    const username = String(router.query.username)
+  const router = useRouter()
+  const username = String(router.query.username)
 
-    async function handleConfirmScheduling(data: ConfirmFormData) {
-      const { name, email, observations } = data
+  async function handleConfirmScheduling(data: ConfirmFormData) {
+    const { name, email, observations } = data
 
-      await api.post(`/users/${username}/schedule`, {
-        name,
-        email,
-        observations,
-        date: schedulingDate,
-      })
+    await api.post(`/users/${username}/schedule`, {
+      name,
+      email,
+      observations,
+      date: schedulingDate,
+    })
 
-      onCancelConfirmation()
-    }
+    onCancelConfirmation()
   }
+  
   const describedDate = dayjs(schedulingDate).format('DD[ de ]MMMM[ de ]YYYY')
   const describedTime = dayjs(schedulingDate).format('HH:mm[h]')
   return (
