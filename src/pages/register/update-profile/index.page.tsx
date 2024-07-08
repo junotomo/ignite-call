@@ -17,9 +17,10 @@ import { z } from 'zod'
 import { Container, Header } from '../styles'
 import { FormAnnotation, ProfileBox } from './styles'
 import { useRouter } from 'next/router'
-import { api } from '@/lib/axios'
-import { buildNextAuthOptions } from '@/pages/api/auth/[...nextauth].api'
+
 import { NextSeo } from 'next-seo'
+import { api } from '../../../lib/axios'
+import { buildNextAuthOptions } from '../../api/auth/[...nextauth].api'
 
 const updateProfileSchema = z.object({
   bio: z.string(),

@@ -20,9 +20,10 @@ import { z } from 'zod'
 import { api } from '../../../lib/axios'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { convertTimeStringToMinutes } from '@/utils/convert-time-string-to-minutes'
+
 import { useRouter } from 'next/router'
 import { NextSeo } from 'next-seo'
+import { convertTimeStringToMinutes } from '../../../utils/convert-time-string-to-minutes'
 
 const timeIntervalFormSchema = z.object({
   intervals: z
