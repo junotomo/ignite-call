@@ -1,4 +1,3 @@
-
 import { NextApiRequest, NextApiResponse } from 'next'
 import { prisma } from '../../../../lib/prisma'
 import { z } from 'zod'
@@ -21,15 +20,17 @@ export default async function handler(
     observations: z.string(),
     date: z.string().datetime(),
   })
-  const { name,email, observations, date } = createSchedulingBody.parse(req.body)
+  const { name, email, observations, date } = createSchedulingBody.parse(
+    req.body,
+  )
 
   const schedulingDate = dayjs(date).startOf('hour')
-  
+
   if (schedulingDate.isBefore(new Date())) {
     return res.status(400).json({
-        message: 'Date is in the past.'
+      message: 'Date is in the past.',
     })
-  }0
+  }
 
   const user = await prisma.user.findUnique({
     where: {
@@ -40,7 +41,6 @@ export default async function handler(
   if (!user) {
     return res.status(400).json({ message: 'User does not exist.' })
   }
-
 
   const conflictingScheduling = await prisma.scheduling.findFirst({
     where: {
@@ -64,7 +64,7 @@ export default async function handler(
       user_id: user.id,
     },
   })
-  
+
   const calendar = google.calendar({
     version: 'v3',
     auth: await getGoogleOAuthToken(user.id),
@@ -94,8 +94,4 @@ export default async function handler(
     },
   })
   return res.status(201).end()
-}
-
-function daysjs(date: string) {
-    throw new Error('Function not implemented.')
 }

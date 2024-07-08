@@ -1,6 +1,11 @@
-
 import { Calendar } from '@/components/Calendar'
-import { Container, TimePicker, TimePickerHeader, TimePickerItem, TimePickerList } from './styles'
+import {
+  Container,
+  TimePicker,
+  TimePickerHeader,
+  TimePickerItem,
+  TimePickerList,
+} from './styles'
 import { useState } from 'react'
 import dayjs from 'dayjs'
 import { api } from '@/lib/axios'
@@ -17,9 +22,8 @@ interface CalendarStepProps {
 }
 
 export function CalendarStep({ onSelectDateTime }: CalendarStepProps) {
-
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
-  const isDateSelected = !! selectedDate
+  const isDateSelected = !!selectedDate
 
   const router = useRouter()
 
@@ -44,18 +48,18 @@ export function CalendarStep({ onSelectDateTime }: CalendarStepProps) {
     ? dayjs(selectedDate).format('YYYY-MM-DD')
     : null
 
-    const { data: availability } = useQuery<Availability>(
-      ['availability', selectedDateWithoutTime],
-      async () => {
-        const response = await api.get(`/users/${username}/availability`, {
-          params: {
-            date: selectedDateWithoutTime,
-          },
-        })
-    
-        return response.data;
-      },
-    );
+  const { data: availability } = useQuery<Availability>(
+    ['availability', selectedDateWithoutTime],
+    async () => {
+      const response = await api.get(`/users/${username}/availability`, {
+        params: {
+          date: selectedDateWithoutTime,
+        },
+      })
+
+      return response.data
+    },
+  )
 
   return (
     <Container isTimePickerOpen={isDateSelected}>
@@ -63,21 +67,21 @@ export function CalendarStep({ onSelectDateTime }: CalendarStepProps) {
       {isDateSelected && (
         <TimePicker>
           <TimePickerHeader>
-           {weekDay} <span>{describedDate}</span>
+            {weekDay} <span>{describedDate}</span>
           </TimePickerHeader>
 
           <TimePickerList>
             {availability?.possibleTimes.map((hour) => {
-                return (
-                  <TimePickerItem
-                    key={hour}
-                    onClick={() => handleSelectTime(hour)}
-                    disabled={!availability.availableTimes.includes(hour)}
-                  >
-                    {String(hour).padStart(2, '0')}:00h
-                  </TimePickerItem>
-                )
-              })}
+              return (
+                <TimePickerItem
+                  key={hour}
+                  onClick={() => handleSelectTime(hour)}
+                  disabled={!availability.availableTimes.includes(hour)}
+                >
+                  {String(hour).padStart(2, '0')}:00h
+                </TimePickerItem>
+              )
+            })}
           </TimePickerList>
         </TimePicker>
       )}

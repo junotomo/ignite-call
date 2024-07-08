@@ -1,8 +1,7 @@
-
-import { PrismaAdapter } from "@/lib/auth/prisma-adapter"
-import { NextApiRequest, NextApiResponse, NextPageContext } from "next"
-import NextAuth, { NextAuthOptions } from "next-auth"
-import GoogleProvider, { GoogleProfile } from "next-auth/providers/google"
+import { PrismaAdapter } from '@/lib/auth/prisma-adapter'
+import { NextApiRequest, NextApiResponse, NextPageContext } from 'next'
+import NextAuth, { NextAuthOptions } from 'next-auth'
+import GoogleProvider, { GoogleProfile } from 'next-auth/providers/google'
 
 export function buildNextAuthOptions(
   req: NextApiRequest | NextPageContext['req'],
@@ -21,8 +20,9 @@ export function buildNextAuthOptions(
             prompt: 'consent',
             access_type: 'offline',
             response_type: 'code',
-            scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/calendar'
-          }
+            scope:
+              'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/calendar',
+          },
         },
         profile(profile: GoogleProfile) {
           return {
@@ -38,23 +38,22 @@ export function buildNextAuthOptions(
 
     callbacks: {
       async signIn({ account }) {
-        if(
+        if (
           !account?.scope?.includes('https://www.googleapis.com/auth/calendar')
         ) {
           return '/register/connect-calendar/?error=permissions'
         }
         return true
       },
-      
+
       async session({ session, user }) {
         return {
           ...session,
           user,
         }
       },
-    }
+    },
   }
-  
 }
 
 export default async function auth(req: NextApiRequest, res: NextApiResponse) {

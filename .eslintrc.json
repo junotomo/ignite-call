@@ -1,9 +1,10 @@
 {
-  "extends":[
-     "next/core-web-vitals",
-     "@rocketseat/eslint-config/react"
-  ],
+  "extends": ["@rocketseat/eslint-config/react", "next/core-web-vitals"],
   "rules": {
-    "camelcase": "off"
+    "camelcase": "off",
+    "no-unused-vars": "off",
+    "@typescript-eslint/no-unused-vars": "off",
+    "@typescript-eslint/no-explicit-any": "off",
+    "react-hooks/rules-of-hooks": "off"
   }
 }

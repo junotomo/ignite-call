@@ -1,4 +1,3 @@
-import { Inter } from 'next/font/google'
 import { Container, Hero, Preview } from './styles'
 import { Heading, Text } from '@ignite-ui/react'
 import Image from 'next/image'
@@ -6,9 +5,8 @@ import preview from '../../assets/preview.svg'
 import { ClaimUsernameForm } from './components/ClaimUsernameForm'
 import { NextSeo } from 'next-seo'
 
-
 export default function Home() {
-  return(
+  return (
     <>
       <NextSeo
         title="Descomplique sua agenda | Ignite Call"
@@ -18,18 +16,18 @@ export default function Home() {
         <Hero>
           <Heading size="4xl"> Agendamento descomplicado</Heading>
           <Text size="lg">
-            Conecte seu ccalendário e permite que as pessoas marquem agendamentos
-            no seu tempo livre.
+            Conecte seu ccalendário e permite que as pessoas marquem
+            agendamentos no seu tempo livre.
           </Text>
-          <ClaimUsernameForm/>
+          <ClaimUsernameForm />
         </Hero>
         <Preview>
-          <Image 
+          <Image
             src={preview}
             height={400}
             quality={100}
             priority
-            alt='Calendário simbolizando aplicação em funcionamento'
+            alt="Calendário simbolizando aplicação em funcionamento"
           />
         </Preview>
       </Container>
