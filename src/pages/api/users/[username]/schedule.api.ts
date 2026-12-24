@@ -15,14 +15,18 @@ export default async function handler(
 
   const username = String(req.query.username)
   const createSchedulingBody = z.object({
-    name: z.string(),
-    email: z.string(),
-    observations: z.string(),
+    name: z.string().min(3).max(100),
+    email: z.string().email().max(254),
+    observations: z.string().max(5000).nullable(),
     date: z.string().datetime(),
   })
-  const { name, email, observations, date } = createSchedulingBody.parse(
-    req.body,
-  )
+  const body = createSchedulingBody.safeParse(req.body)
+
+  if (!body.success) {
+    return res.status(400).json({ message: 'Invalid request body.' })
+  }
+
+  const { name, email, observations, date } = body.data
 
   const schedulingDate = dayjs(date).startOf('hour')
 

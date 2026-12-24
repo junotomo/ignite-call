@@ -16,7 +16,9 @@ export default async function handler(
   const { date, timezoneOffset } = req.query
 
   if (!date || !timezoneOffset) {
-    return res.status(400).json({ message: 'Date or timezoneOffset no provided.' })
+    return res
+      .status(400)
+      .json({ message: 'Date or timezoneOffset no provided.' })
   }
 
   const user = await prisma.user.findUnique({
@@ -36,11 +38,13 @@ export default async function handler(
     return res.json({ possibleTimes: [], availableTimes: [] })
   }
 
-  const timezoneOffsetInHours = typeof timezoneOffset ==='string'
-    ? Number(timezoneOffset) / 60
-    : Number(timezoneOffset[0]) / 60
+  const timezoneOffsetInHours =
+    typeof timezoneOffset === 'string'
+      ? Number(timezoneOffset) / 60
+      : Number(timezoneOffset[0]) / 60
 
-  const referenceDateTimeZoneOffsetInHours = referenceDate.toDate().getTimezoneOffset() / 60
+  const referenceDateTimeZoneOffsetInHours =
+    referenceDate.toDate().getTimezoneOffset() / 60
 
   const userAvailability = await prisma.userTimeInterval.findFirst({
     where: {
@@ -73,11 +77,11 @@ export default async function handler(
       date: {
         gte: referenceDate
           .set('hour', startHour)
-          .add(timezoneOffsetInHours,'hours')
+          .add(timezoneOffsetInHours, 'hours')
           .toDate(),
         lte: referenceDate
           .set('hour', endHour)
-          .add(timezoneOffsetInHours,'hours')
+          .add(timezoneOffsetInHours, 'hours')
           .toDate(),
       },
     },
@@ -85,7 +89,8 @@ export default async function handler(
 
   const availableTimes = possibleTimes.filter((time) => {
     const isTimeBlocked = blockedTimes.some(
-      (blockedTime) => blockedTime.date.getUTCHours() - blockedTime.date.getHours() === time,
+      (blockedTime) =>
+        blockedTime.date.getUTCHours() - blockedTime.date.getHours() === time,
     )
     const isTimeInPast = referenceDate
       .set('hour', time)

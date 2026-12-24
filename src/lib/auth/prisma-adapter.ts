@@ -1,23 +1,30 @@
-import { Adapter } from 'next-auth/adapters'
+import { Adapter, AdapterAccount, AdapterUser } from 'next-auth/adapters'
 
 import { NextApiRequest, NextApiResponse, NextPageContext } from 'next'
 import { destroyCookie, parseCookies } from 'nookies'
 import { prisma } from '../prisma'
+import { USER_ID_COOKIE, verifyUserId } from './user-id-cookie'
 
 export function PrismaAdapter(
   req: NextApiRequest | NextPageContext['req'],
   res: NextApiResponse | NextPageContext['res'],
 ): Adapter {
   return {
-    async createUser(user) {
-      const { '@ignitecall:userId': userIdOnCookies } = parseCookies({ req })
+    async createUser(user: Omit<AdapterUser, 'id'>) {
+      const { [USER_ID_COOKIE]: cookieValue } = parseCookies({ req })
+      const userIdOnCookies = verifyUserId(cookieValue)
 
       if (!userIdOnCookies) {
         throw new Error('Use ID not found on cookies')
       }
-      const prismaUser = await prisma.user.update({
+
+      // Only claims a user nobody has claimed yet. The condition goes in the
+      // update itself, so two concurrent sign-ins cannot both pass it.
+      const { count } = await prisma.user.updateMany({
         where: {
           id: userIdOnCookies,
+          email: null,
+          accounts: { none: {} },
         },
         data: {
           name: user.name,
@@ -26,7 +33,17 @@ export function PrismaAdapter(
         },
       })
 
-      destroyCookie({ res }, '@ignitecall:userId', {
+      if (count !== 1) {
+        throw new Error('User on cookies is already linked to an account')
+      }
+
+      const prismaUser = await prisma.user.findUniqueOrThrow({
+        where: {
+          id: userIdOnCookies,
+        },
+      })
+
+      destroyCookie({ res }, USER_ID_COOKIE, {
         path: '/',
       })
 
@@ -133,7 +150,7 @@ export function PrismaAdapter(
       }
     },
 
-    async linkAccount(account) {
+    async linkAccount(account: AdapterAccount) {
       await prisma.account.create({
         data: {
           user_id: account.userId,
