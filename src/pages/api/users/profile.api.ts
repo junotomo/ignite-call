@@ -5,7 +5,7 @@ import { prisma } from '../../../lib/prisma'
 import { buildNextAuthOptions } from '../auth/[...nextauth].api'
 
 const updateProfileBodySchema = z.object({
-  bio: z.string(),
+  bio: z.string().max(5000),
 })
 
 export default async function handler(
@@ -26,7 +26,13 @@ export default async function handler(
     return res.status(401).end()
   }
 
-  const { bio } = updateProfileBodySchema.parse(req.body)
+  const body = updateProfileBodySchema.safeParse(req.body)
+
+  if (!body.success) {
+    return res.status(400).json({ message: 'Invalid request body.' })
+  }
+
+  const { bio } = body.data
 
   await prisma.user.update({
     where: {
